@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 26.7.5.1-backpatch-00002
+release: 26.7.5.1-backpatch-00003
 baseline: v26.7.5+backpatch.baseline
 fixes:
   - cve: CVE-2026-127227
@@ -37,12 +37,20 @@ fixes:
     artifacts:
       - org.keycloak:keycloak-services
       - org.keycloak:keycloak-server-spi
-    note: New in this release; ported onto 26.7.5; fixed at 26.7.5.1-backpatch-00002 (backpatch-keycloak@eeb86c6). Affects you if you upgrade a clustered Keycloak node by node while browsers are in the middle of a logout. A browser logout session is now bound to the user session it logs out and gets a random id instead of the user session's id, and a logout whose `id_token_hint` was issued before the current user session started is refused before any logout session is created (CVE-2026-107124). Logout sessions started on a node without the fix do not carry the new binding, so a logout that moves between an old and an upgraded node restarts its redirect sequence, and if the browser also returns from an identity provider without the `AUTH_SESSION_ID` cookie it is not redirected back to the client. The logout itself still completes; the effect ends once every node runs the fix.
+    note: Carried from 26.7.5.1-backpatch-00002; ported onto 26.7.5; fixed at 26.7.5.1-backpatch-00002 (backpatch-keycloak@eeb86c6). Affects you if you upgrade a clustered Keycloak node by node while browsers are in the middle of a logout. A browser logout session is now bound to the user session it logs out and gets a random id instead of the user session's id, and a logout whose `id_token_hint` was issued before the current user session started is refused before any logout session is created (CVE-2026-107124). Logout sessions started on a node without the fix do not carry the new binding, so a logout that moves between an old and an upgraded node restarts its redirect sequence, and if the browser also returns from an identity provider without the `AUTH_SESSION_ID` cookie it is not redirected back to the client. The logout itself still completes; the effect ends once every node runs the fix.
+  - cve: CVE-2026-112208
+    upstream_fix_url: https://github.com/keycloak/keycloak/commit/666eedee6a4b35da49b66a51ef0fb03cafd955d2
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-112208
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-keycloak/commit/cd9e28d
+    basis: backport
+    artifacts:
+      - org.keycloak:keycloak-services
+    note: New in this release; ported onto 26.7.5; fixed at 26.7.5.1-backpatch-00003 (backpatch-keycloak@cd9e28d).
 tests:
-  commit: eeb86c6478b0d213dc594393fa4e3aeee711b7b3
+  commit: cd9e28d28e2dec3a93da4cbfe6ee8aa8b25ea46e
   command: mvn -B -T1 -pl services,server-spi,server-spi-private,model/storage-private,model/infinispan,model/jpa,tests/base,tests/webauthn,testsuite/integration-arquillian/servers/auth-server/quarkus,testsuite/integration-arquillian/tests/base -am -Pauth-server-quarkus -Dmaven.build.cache.enabled=false -Dtest=org/keycloak/models/**/*Test,org/keycloak/provider/**/*Test,org/keycloak/storage/**/*Test,org/keycloak/utils/**/*Test,org/keycloak/broker/**/*Test,org/keycloak/component/**/*Test,org/keycloak/connections/**/*Test,org/keycloak/http/**/*Test,org/keycloak/policy/**/*Test,org/keycloak/jgroups/**/*Test,org/keycloak/keys/**/*Test,org/keycloak/marshalling/**/*Test,org/keycloak/authentication/**/*Test,org/keycloak/cache/**/*Test,org/keycloak/compatibility/**/*Test,org/keycloak/crypto/**/*Test,org/keycloak/email/**/*Test,org/keycloak/events/**/*Test,org/keycloak/exportimport/**/*Test,org/keycloak/forms/**/*Test,org/keycloak/jose/**/*Test,org/keycloak/locale/**/*Test,org/keycloak/organization/**/*Test,org/keycloak/procotol/**/*Test,org/keycloak/protocol/**/*Test,org/keycloak/services/**/*Test,org/keycloak/social/**/*Test,org/keycloak/test/**/*Test,org/keycloak/theme/**/*Test,org/keycloak/truststore/**/*Test,org/keycloak/url/**/*Test,org/keycloak/userprofile/**/*Test,org/keycloak/vault/**/*Test,org/keycloak/tests/forms/*Test,org/keycloak/tests/broker/**/*Test,org/keycloak/tests/x509/*Test,org/keycloak/tests/model/AuthenticationSessionProviderTest,org/keycloak/tests/webauthn/**/*Test,org/keycloak/testsuite/user/profile/UserProfileTest,org/keycloak/testsuite/x509/X509BrowserLoginTest,org/keycloak/testsuite/forms/ResetPasswordTest,org/keycloak/testsuite/forms/BrowserFlowTest,org/keycloak/testsuite/forms/ReAuthenticationTest,org/keycloak/testsuite/broker/KcOidcBrokerTest,org/keycloak/testsuite/broker/KcOidcFirstBrokerLoginTest,org/keycloak/testsuite/organization/authentication/OrganizationAuthenticationTest,org/keycloak/tests/oauth/AuthorizationCodeTest,org/keycloak/tests/organization/authentication/OrganizationAuthenticationTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false -Dskip.copy.example.wars=true -Dmaven.test.failure.ignore=true clean package
   runtime: openjdk version 17.0.16 (Zulu 17.0.16), Apache Maven 3.9.16
-  report: keycloak-services-26.7.5.1-backpatch-00002-tests.zip
-  report_sha256: 1778f172b1607368ac622c250f25eed86d01b49dfaebb366be74a986dc7859fc
+  report: keycloak-services-26.7.5.1-backpatch-00003-tests.zip
+  report_sha256: 36cbd275cc7c7d34aa2d34eed7384df336c5171cbaeae751fd560f673539c12d
   result: pass
-  note: 1665 tests at the patch commit, 68 of them skipped by the suite, 0 failed, 0 errors. Built and tested on JDK 17, as Central's 26.7.5 jars (Build-Jdk-Spec 17, class version 61).
+  note: 1667 tests at the patch commit, 68 of them skipped by the suite, 0 failed, 0 errors. Built and tested on JDK 17, as Central's 26.7.5 jars (Build-Jdk-Spec 17, class version 61).
